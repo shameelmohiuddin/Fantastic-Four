@@ -3,7 +3,7 @@
 **CivicLens** turns vague resident complaints and photos into structured, verified, priority-ranked municipal issue reports — powered by the **Google Gemini API** (`@google/genai`, `gemini-3.5-flash-lite`).
 
 ## Features:
-- **Multimodal Intake & Adaptive Follow-ups (`POST /api/analyze`)**: Accepts photo + text (English, Kannada, Hindi, or code-mixed) + optional OpenStreetMap pin (`lat`/`lng`), scores completeness, and asks 2–3 targeted follow-up questions only for missing details.
+- **Multimodal Intake & Adaptive Follow-ups (`POST /api/analyze`)**: Accepts photo + text (English) + optional OpenStreetMap pin (`lat`/`lng`), scores completeness, and asks 2–3 targeted follow-up questions only for missing details.
 - **Evidence Honesty Panel**: Separates **Visible in photo** vs **You said** vs **Uncertain** so AI never presents unverified claims as fact.
 - **Editable Report Draft (`POST /api/draft`)**: Generates a formal report with generic department routing, urgency, and an explicit `"AI suggestion. Please review before submitting."` banner.
 - **Multimodal Duplicate Detection & Clustering (`POST /api/reports`)**: Compares new submissions (photo + text + coordinates) against open issues and merges duplicates (`Reported by N residents`).
