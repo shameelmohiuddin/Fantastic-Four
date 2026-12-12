@@ -31,7 +31,7 @@
    ```
    Open `http://localhost:3000`.
 
-## Deployment (Vercel)
+## Deployed using vercel
 - `vercel.json` routes `/api/*` to `api/index.js` (Express app) and `/` to `public/index.html`.
 - Add `GEMINI_KEY_1..4` and `GEMINI_MODEL=gemini-3.5-flash-lite` in Vercel Project Settings -> Environment Variables.
 - On Vercel's read-only filesystem, reports and uploads use `/tmp` and auto-initialize from `src/seed-reports.json` on cold start.
