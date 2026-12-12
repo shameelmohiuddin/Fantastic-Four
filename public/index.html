@@ -75,11 +75,11 @@
             'page-margin': '32px',
           },
           fontFamily: {
-            'display': ['"Red Hat Text"', 'sans-serif'],
-            'headline': ['"Red Hat Text"', 'sans-serif'],
-            'title': ['"Red Hat Text"', 'sans-serif'],
-            'body': ['"Instrument Sans"', 'sans-serif'],
-            'label': ['"Instrument Sans"', 'sans-serif'],
+            'display': ['Georgia', '"Times New Roman"', 'serif'],
+            'headline': ['Georgia', '"Times New Roman"', 'serif'],
+            'title': ['Georgia', '"Times New Roman"', 'serif'],
+            'body': ['Georgia', '"Times New Roman"', 'serif'],
+            'label': ['Georgia', '"Times New Roman"', 'serif'],
             'mono': ['"Spline Sans Mono"', 'monospace'],
           },
           fontSize: {
@@ -134,11 +134,11 @@
     <img src="/assets/vice-backdrop.jpg" alt="" aria-hidden="true" class="fixed inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none z-0" />
     <div aria-hidden="true" class="fixed inset-0 bg-gradient-to-b from-twilight-violet/35 via-sunset-magenta/10 to-surface/65 pointer-events-none z-0"></div>
 
-    <!-- Vice City Header Band with Local Hawaiian-Shirt Hero & Smooth Bottom Blend -->
+    <!-- Vice City Header Band (clean twilight backdrop, no character) -->
     <header class="relative z-10 text-on-tertiary pb-24 overflow-hidden">
       <div aria-hidden="true" style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);" class="absolute inset-0 bg-twilight-violet pointer-events-none z-0">
-        <img src="/assets/vice-hero.jpg" alt="" aria-hidden="true" style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.55) 0%, black 45%, black 92%, transparent 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0.55) 0%, black 45%, black 92%, transparent 100%);" class="absolute inset-0 w-full h-full object-cover object-right-top opacity-100 pointer-events-none select-none" />
-        <div class="absolute inset-0 bg-gradient-to-r from-twilight-violet/85 via-twilight-violet/35 to-transparent"></div>
+        <img src="/assets/vice-backdrop.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-center opacity-85 pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-r from-twilight-violet/85 via-twilight-violet/45 to-sunset-magenta/30"></div>
       </div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-page-margin">
@@ -192,9 +192,9 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pt-gutter-xl pb-gutter-md">
           <div class="flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
-              <h1 id="hero-title" class="font-display text-display-lg-mobile md:text-display-lg text-on-tertiary text-balance">Priority Triage</h1>
-              <p id="hero-subtitle" class="font-body text-body-md text-tertiary-container tabular-nums">
-                <span id="visible-count">0</span> active issue clusters · Duplicate-merged &amp; ranked by Gemini
+              <h1 id="hero-title" class="font-display font-bold text-display-lg-mobile md:text-display-lg text-on-tertiary text-balance">Priority Triage</h1>
+              <p id="hero-subtitle" class="font-body italic text-body-md text-tertiary-container tabular-nums">
+                <span id="visible-count" class="font-bold not-italic">0</span> active issue clusters · Duplicate-merged &amp; ranked by Gemini
               </p>
             </div>
 
@@ -266,7 +266,7 @@
         <div class="flex items-center gap-gutter-sm">
           <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">verified_user</span>
           <p class="font-body text-body-sm text-on-surface-variant">
-            <strong class="font-semibold text-on-surface">AI suggestion — please review:</strong> Gemini clusters duplicates and suggests priority scores; officials verify before dispatch.
+            <strong class="font-bold text-on-surface">AI suggestion — please review:</strong> <span class="italic">Gemini clusters duplicates and suggests priority scores; officials verify before dispatch.</span>
           </p>
         </div>
         <button type="button" id="toggle-gemini-log-top" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change">
@@ -524,6 +524,14 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function resolvePhotoUrl(url) {
+      if (!url) return '/demo-photos/pothole-gate.jpg';
+      return url.replace(
+        /^\/demo-photos\/(pothole-gate|drain-blocked|water-leak|faded-crossing)\.svg$/i,
+        '/demo-photos/$1.jpg'
+      );
     }
 
     function updateAuthUI() {
@@ -954,36 +962,34 @@
             : `<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${getStatusBadgeClasses(r.status)}">${escapeHtml(r.status)}</span>`;
 
           return `<article data-report-id="${escapeHtml(r.id)}" class="issue-card bg-surface-container-lowest/95 ${borderCls} rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full transition-colors">
-            <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
               <header class="flex items-start justify-between gap-gutter-sm">
                 <div class="flex items-start gap-gutter-md min-w-0">
-                  <img src="${escapeHtml(r.photo_url)}" alt="${escapeHtml(r.title)}" class="w-14 h-14 rounded-md object-cover shrink-0 border border-outline-variant bg-twilight-violet/10" />
-                  <div class="flex flex-col gap-gutter-xs min-w-0">
-                    <h2 class="font-title text-title-md text-on-surface text-balance leading-snug">${escapeHtml(r.title)}</h2>
-                    <p class="font-body text-body-sm text-on-surface-variant truncate">${escapeHtml(r.location)} · #${idx + 1}</p>
+                  <img src="${escapeHtml(resolvePhotoUrl(r.photo_url))}" alt="${escapeHtml(r.title)}" class="w-16 h-16 rounded-md object-cover shrink-0 border border-outline-variant bg-twilight-violet/10" />
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <h2 class="font-title font-bold text-title-md text-on-surface text-balance leading-snug line-clamp-2">${escapeHtml(r.title)}</h2>
+                    <p class="font-body italic text-body-sm text-on-surface-variant truncate">${escapeHtml(r.location)}</p>
                   </div>
                 </div>
-                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${getScoreBadgeClasses(r.priority_score)} tabular-nums shrink-0">${r.priority_score}/100</span>
+                <span class="font-label font-bold text-label-sm px-gutter-sm py-gutter-xs rounded-full ${getScoreBadgeClasses(r.priority_score)} tabular-nums shrink-0">${r.priority_score}/100</span>
               </header>
 
-              <p class="font-body text-body-md text-on-surface-variant text-pretty">${escapeHtml(r.issue)}</p>
+              <p class="font-body text-body-md text-on-surface-variant line-clamp-2">${escapeHtml(r.issue)}</p>
 
-              <div class="bg-surface-container-low rounded-md px-gutter-md py-gutter-sm">
-                <p class="font-body text-body-sm text-on-surface">
-                  <span class="font-semibold">AI Priority:</span> ${escapeHtml(r.priority_reason)}
-                </p>
-              </div>
+              <p class="font-body text-body-sm text-on-surface bg-surface-container-low rounded-md px-gutter-md py-gutter-sm line-clamp-2">
+                <strong class="font-bold">AI Priority:</strong> <span class="italic">${escapeHtml(r.priority_reason)}</span>
+              </p>
             </div>
 
             <footer class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
               <div class="flex flex-wrap items-center gap-gutter-xs">
-                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">${r.report_count} resident${r.report_count > 1 ? 's' : ''}</span>
-                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface">${escapeHtml(r.department || r.category)}</span>
+                <span class="font-label font-bold text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">${r.report_count} resident${r.report_count > 1 ? 's' : ''}</span>
+                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface">${escapeHtml(r.category)}</span>
                 ${statusControl}
               </div>
               <div class="flex items-center justify-between pt-gutter-xs">
                 <span class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(r.id)}</span>
-                <button type="button" class="select-cluster-btn font-label text-label-sm text-secondary hover:underline">Inspect Evidence</button>
+                <button type="button" class="select-cluster-btn font-label font-bold text-label-sm text-secondary hover:underline">Inspect Evidence →</button>
               </div>
             </footer>
           </article>`;
