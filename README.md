@@ -10,7 +10,7 @@
 - **Context-Aware Priority Ranking**: Scores open issues using urgency, duplicate count, real-world context (e.g., near a school or bus stop), and age.
 - **Multi-Key Failover & Call Log**: Rotates across `GEMINI_KEY_1..4` on `429`/quota errors and logs every Gemini call in a collapsible UI trace.
 
-## local setup
+## Setup:
 1. Install dependencies:
    ```bash
    npm install
@@ -31,7 +31,7 @@
    ```
    Open `http://localhost:3000`.
 
-## Deployed using vercel
+## Deployed using vercel:
 - `vercel.json` routes `/api/*` to `api/index.js` (Express app) and `/` to `public/index.html`.
 - Add `GEMINI_KEY_1..4` and `GEMINI_MODEL=gemini-3.5-flash-lite` in Vercel Project Settings -> Environment Variables.
 - On Vercel's read-only filesystem, reports and uploads use `/tmp` and auto-initialize from `src/seed-reports.json` on cold start.
