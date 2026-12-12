@@ -1,0 +1,262 @@
+[
+  {
+    "id": "rep_001",
+    "title": "Deep waterlogged pothole near MITE Main Gate Bus Stop",
+    "issue": "A wide, deep pothole (~1.2m across) filled with rainwater is obstructing the left lane right outside the MITE college bus stop, forcing two-wheelers to swerve into oncoming traffic.",
+    "category": "Road damage",
+    "urgency": "High",
+    "urgency_reason": "High two-wheeler and student pedestrian traffic; water hides pothole depth.",
+    "location": "NH-169, MITE Main Gate Bus Stop, Moodabidri",
+    "lat": 13.0504,
+    "lng": 74.9665,
+    "department": "Municipal Roads & Infrastructure Dept",
+    "evidence": "Visible standing water in jagged asphalt depression; 6 residents reported near-miss skids.",
+    "visible_evidence": [
+      "Asphalt depression ~1m wide with cracked edges",
+      "Standing muddy water obscuring depth"
+    ],
+    "user_claims": [
+      "Two-wheelers skidding during morning rush",
+      "Present for over two weeks"
+    ],
+    "uncertain": [
+      "Exact depth under standing water"
+    ],
+    "status": "In review",
+    "report_count": 6,
+    "photo_url": "/demo-photos/pothole-gate.svg",
+    "evidence_gallery": ["/demo-photos/pothole-gate.svg"],
+    "duplicate_reasons": [
+      "Initial cluster of 6 resident reports along MITE Main Gate bus bay."
+    ],
+    "priority_score": 94,
+    "priority_reason": "High severity on busy college bus route with 6 merged resident reports.",
+    "created_at": "2026-12-10T08:15:00.000Z",
+    "updated_at": "2026-12-11T14:20:00.000Z"
+  },
+  {
+    "id": "rep_002",
+    "title": "Broken streetlights along Hostel Road stretch",
+    "issue": "Three consecutive LED streetlights are non-functional along the 200m stretch connecting the hostel block to the main junction, leaving the road pitch dark after 6:30 PM.",
+    "category": "Streetlight/electrical",
+    "urgency": "High",
+    "urgency_reason": "Zero visibility for students walking at night; safety hazard near curve.",
+    "location": "Hostel Cross Road, Badaga Mijar",
+    "lat": 13.0521,
+    "lng": 74.9682,
+    "department": "Public Streetlighting & Electrical Dept",
+    "evidence": "Darkened street corridor with unlit poles; pedestrian movement visible only via phone flashlights.",
+    "visible_evidence": [
+      "Three streetlamp fixtures completely off",
+      "No ambient illumination along footpath"
+    ],
+    "user_claims": [
+      "Outage ongoing for 5 nights"
+    ],
+    "uncertain": [
+      "Whether fault is local fuse or underground cable"
+    ],
+    "status": "Submitted",
+    "report_count": 4,
+    "photo_url": "/demo-photos/streetlight-out.svg",
+    "evidence_gallery": ["/demo-photos/streetlight-out.svg"],
+    "duplicate_reasons": [
+      "4 residents reported the same dark stretch near Hostel Cross."
+    ],
+    "priority_score": 89,
+    "priority_reason": "Nighttime pedestrian safety risk with 4 duplicate reports.",
+    "created_at": "2026-12-10T19:40:00.000Z",
+    "updated_at": "2026-12-11T09:00:00.000Z"
+  },
+  {
+    "id": "rep_003",
+    "title": "Overflowing garbage bin beside Government Primary School",
+    "issue": "Community waste bin is overflowing onto the footpath with rotting organic waste and stray dogs gathering right next to the primary school entrance.",
+    "category": "Garbage/sanitation",
+    "urgency": "High",
+    "urgency_reason": "Directly adjacent to a primary school; sanitation and stray animal risk.",
+    "location": "Swaraj Maidan Road, near Govt Primary School, Moodabidri",
+    "lat": 13.0685,
+    "lng": 74.9932,
+    "department": "Municipal Solid Waste & Sanitation Dept",
+    "evidence": "Bin lid open/missing, waste bags spilled across ~3m of sidewalk.",
+    "visible_evidence": [
+      "Overflowing metal waste bin",
+      "Scattered plastic bags and organic waste on pavement"
+    ],
+    "user_claims": [
+      "Not cleared for 4 days",
+      "Strong foul odor reaching classrooms"
+    ],
+    "uncertain": [
+      "Whether municipal pickup schedule changed"
+    ],
+    "status": "Submitted",
+    "report_count": 3,
+    "photo_url": "/demo-photos/garbage-school.svg",
+    "evidence_gallery": ["/demo-photos/garbage-school.svg"],
+    "duplicate_reasons": [
+      "3 parents/residents flagged the same bin outside the school."
+    ],
+    "priority_score": 86,
+    "priority_reason": "Public health hazard immediately adjacent to a primary school.",
+    "created_at": "2026-12-11T07:30:00.000Z",
+    "updated_at": "2026-12-11T07:30:00.000Z"
+  },
+  {
+    "id": "rep_004",
+    "title": "Clogged stormwater drain causing ankle-deep waterlogging",
+    "issue": "Silt and plastic debris have blocked the roadside storm drain grate, causing rainwater to pool across half the carriageway.",
+    "category": "Water/drainage",
+    "urgency": "Medium",
+    "urgency_reason": "Waterlogging slows traffic and breeds mosquitoes, though passable slowly.",
+    "location": "Market Junction, Moodabidri",
+    "lat": 13.0668,
+    "lng": 74.9911,
+    "department": "Stormwater & Water Supply Dept",
+    "evidence": "Standing water covering curb and drain inlet; visible plastic bottles trapped at grate.",
+    "visible_evidence": [
+      "Submerged roadside curb",
+      "Plastic debris accumulated around drain opening"
+    ],
+    "user_claims": [
+      "Floods after every 15-minute rain shower"
+    ],
+    "uncertain": [
+      "Whether underground culvert pipe is also collapsed"
+    ],
+    "status": "In review",
+    "report_count": 2,
+    "photo_url": "/demo-photos/drain-blocked.svg",
+    "evidence_gallery": ["/demo-photos/drain-blocked.svg"],
+    "duplicate_reasons": [],
+    "priority_score": 71,
+    "priority_reason": "Moderate traffic disruption and recurring waterlogging at market hub.",
+    "created_at": "2026-12-09T11:10:00.000Z",
+    "updated_at": "2026-12-10T16:00:00.000Z"
+  },
+  {
+    "id": "rep_005",
+    "title": "Missing concrete slab on pedestrian footpath over open drain",
+    "issue": "One precast concrete cover slab is missing on the pedestrian walkway, leaving a 1m drop into an open stormwater channel.",
+    "category": "Unsafe public space",
+    "urgency": "High",
+    "urgency_reason": "Unmarked open pit on active pedestrian footpath poses fall injury risk.",
+    "location": "Bus Stand Link Road, Moodabidri",
+    "lat": 13.0652,
+    "lng": 74.9945,
+    "department": "Public Works & Safety Dept",
+    "evidence": "Gap in footpath slabs exposing dark concrete channel below; no warning barricade.",
+    "visible_evidence": [
+      "Missing rectangular footpath slab",
+      "Exposed drain cavity with no cones or tape"
+    ],
+    "user_claims": [
+      "Slab broke when a delivery truck mounted the curb"
+    ],
+    "uncertain": [
+      "Structural stability of adjacent slabs"
+    ],
+    "status": "Submitted",
+    "report_count": 2,
+    "photo_url": "/demo-photos/open-drain.svg",
+    "evidence_gallery": ["/demo-photos/open-drain.svg"],
+    "duplicate_reasons": [],
+    "priority_score": 84,
+    "priority_reason": "Unbarricaded pedestrian fall hazard near bus stand.",
+    "created_at": "2026-12-11T10:05:00.000Z",
+    "updated_at": "2026-12-11T10:05:00.000Z"
+  },
+  {
+    "id": "rep_006",
+    "title": "Leaking municipal water supply valve wasting clean water",
+    "issue": "A roadside water main valve has a steady pressurized leak pooling onto the shoulder.",
+    "category": "Water/drainage",
+    "urgency": "Medium",
+    "urgency_reason": "Continuous potable water loss and slippery algae on road shoulder.",
+    "location": "Gantalkatte Road, near Water Tank",
+    "lat": 13.0589,
+    "lng": 74.9781,
+    "department": "Stormwater & Water Supply Dept",
+    "evidence": "Wet patch and trickling stream emerging from metal valve chamber.",
+    "visible_evidence": [
+      "Water pooling around valve chamber lid",
+      "Wet streak running 8m along road edge"
+    ],
+    "user_claims": [
+      "Leaking since yesterday morning"
+    ],
+    "uncertain": [
+      "Whether gasket or main pipe joint is damaged"
+    ],
+    "status": "Submitted",
+    "report_count": 1,
+    "photo_url": "/demo-photos/water-leak.svg",
+    "evidence_gallery": ["/demo-photos/water-leak.svg"],
+    "duplicate_reasons": [],
+    "priority_score": 58,
+    "priority_reason": "Medium urgency utility leak; single report so far.",
+    "created_at": "2026-12-11T13:20:00.000Z",
+    "updated_at": "2026-12-11T13:20:00.000Z"
+  },
+  {
+    "id": "rep_007",
+    "title": "Faded zebra crossing and missing speed-breaker paint",
+    "issue": "Pedestrian crossing stripes outside the clinic are completely worn off, making the speed hump hard to spot.",
+    "category": "Road damage",
+    "urgency": "Low",
+    "urgency_reason": "Visibility issue rather than structural damage; needs repainting.",
+    "location": "Alangar Cross, Moodabidri",
+    "lat": 13.0712,
+    "lng": 74.9876,
+    "department": "Municipal Roads & Infrastructure Dept",
+    "evidence": "Asphalt hump visible with only faint traces of white paint.",
+    "visible_evidence": [
+      "Worn road surface markings on speed bump"
+    ],
+    "user_claims": [
+      "Cars hit the hump at speed at night"
+    ],
+    "uncertain": [
+      "Exact date markings were last painted"
+    ],
+    "status": "Submitted",
+    "report_count": 1,
+    "photo_url": "/demo-photos/faded-crossing.svg",
+    "evidence_gallery": ["/demo-photos/faded-crossing.svg"],
+    "duplicate_reasons": [],
+    "priority_score": 38,
+    "priority_reason": "Low urgency maintenance item; single report.",
+    "created_at": "2026-12-08T09:15:00.000Z",
+    "updated_at": "2026-12-08T09:15:00.000Z"
+  },
+  {
+    "id": "rep_008",
+    "title": "Fallen tree branch cleared from residential lane",
+    "issue": "A medium tree branch snapped during wind and blocked half of the residential lane; municipal crew cleared it.",
+    "category": "Other",
+    "urgency": "Low",
+    "urgency_reason": "Previously blocked lane, now resolved.",
+    "location": "Vidyanagar 2nd Cross",
+    "lat": 13.0631,
+    "lng": 74.9899,
+    "department": "General Municipal Grievance Cell",
+    "evidence": "Branch resting across asphalt edge.",
+    "visible_evidence": [
+      "Broken leafy branch on road shoulder"
+    ],
+    "user_claims": [
+      "Blocked one car lane"
+    ],
+    "uncertain": [],
+    "status": "Resolved",
+    "report_count": 1,
+    "photo_url": "/demo-photos/tree-branch.svg",
+    "evidence_gallery": ["/demo-photos/tree-branch.svg"],
+    "duplicate_reasons": [],
+    "priority_score": 10,
+    "priority_reason": "Issue marked resolved.",
+    "created_at": "2026-12-07T06:45:00.000Z",
+    "updated_at": "2026-12-09T10:00:00.000Z"
+  }
+]

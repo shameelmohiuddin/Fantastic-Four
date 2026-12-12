@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLens</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --text: #111111;
+      --muted: #666666;
+      --border: #d4d4d4;
+      --strong: #000000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--strong);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+    h3 { margin: 0 0 0.5rem; font-size: 0.92rem; }
+    .tag {
+      font-size: 0.75rem;
+      border: 1px solid var(--strong);
+      padding: 0.2rem 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tab-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active { background: var(--strong); color: var(--bg); border-color: var(--strong); }
+    .panel { border: 1px solid var(--border); background: var(--surface); padding: 1.25rem; margin-bottom: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    button {
+      background: var(--strong);
+      color: var(--bg);
+      border: 1px solid var(--strong);
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--bg); color: var(--text); border-color: var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .banner {
+      border: 1px solid var(--strong);
+      background: var(--bg);
+      padding: 0.6rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .meter-wrap { border: 1px solid var(--strong); height: 12px; background: var(--bg); margin: 0.4rem 0 0.75rem; }
+    .meter-bar { height: 100%; background: var(--strong); width: 0%; transition: width 0.25s; }
+    .map-box { height: 240px; border: 1px solid var(--border); margin-top: 0.5rem; }
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--strong);
+    }
+    .mode-switch button {
+      border: none;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .mode-switch button.active {
+      background: var(--strong);
+      color: var(--bg);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: var(--bg);
+      border: 1px solid var(--strong);
+      width: 100%;
+      max-width: 400px;
+      padding: 1.25rem;
+    }
+    .report-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 600px) { .report-card { grid-template-columns: 1fr; } }
+    .thumb { width: 110px; height: 80px; object-fit: cover; border: 1px solid var(--border); background: #111; }
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.45rem;
+      margin-right: 0.35rem;
+    }
+    .pill.strong { border-color: var(--strong); font-weight: 600; }
+    .hidden { display: none; }
+    ul { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      margin: 0.5rem 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>CivicLens</h1>
+        <span class="muted">Civic issue intake, verification &amp; priority triage</span>
+      </div>
+      <div class="auth-bar">
+        <span class="tag">Powered by Gemini</span>
+        <div id="user-controls" class="auth-bar hidden">
+          <span id="user-label" class="muted"></span>
+          <div class="mode-switch">
+            <button id="mode-user" type="button" class="active">User Mode</button>
+            <button id="mode-admin" type="button">Admin Mode</button>
+          </div>
+          <button id="btn-logout" class="secondary" type="button">Sign Out</button>
+        </div>
+        <button id="btn-open-auth" class="secondary" type="button">Sign In / Register</button>
+      </div>
+    </header>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h2 id="auth-title" style="margin:0;">Sign In</h2>
+          <button id="btn-close-auth" class="secondary" type="button" style="padding:0.25rem 0.6rem;">Close</button>
+        </div>
+        <div class="tabs" style="margin-bottom:0.85rem;">
+          <button id="auth-tab-login" class="tab-btn active" type="button">Login</button>
+          <button id="auth-tab-register" class="tab-btn" type="button">Register</button>
+        </div>
+        <div id="auth-name-wrap" class="hidden" style="margin-bottom:0.65rem;">
+          <label for="auth-name">Full Name</label>
+          <input id="auth-name" type="text" placeholder="e.g. Ayesha Rao" />
+        </div>
+        <div style="margin-bottom:0.65rem;">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="text" placeholder="demo@civiclens.local" />
+        </div>
+        <div style="margin-bottom:0.75rem;">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" placeholder="••••••" />
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button id="btn-auth-submit" type="button">Continue</button>
+          <button id="btn-auth-demo" class="secondary" type="button">Use Demo Account</button>
+        </div>
+        <p id="auth-msg" class="muted" style="margin-top:0.5rem;"></p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="report">Report Issue</button>
+      <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+    </div>
+
+    <!-- REPORT FLOW -->
+    <section id="tab-report">
+      <div class="panel">
+        <h2>1. Submit Issue Details</h2>
+        <div class="grid-2">
+          <div>
+            <label for="photo">Photo (optional)</label>
+            <input id="photo" type="file" accept="image/*" />
+            <div style="margin-top: 0.75rem;">
+              <label for="description">Description (English, Kannada, Hindi, or code-mixed)</label>
+              <textarea id="description" placeholder="e.g. This street is dangerous near the bus stop"></textarea>
+            </div>
+            <div style="margin-top: 0.75rem;">
+              <label for="location">Location / Landmark (optional)</label>
+              <input id="location" type="text" placeholder="e.g. MITE Main Gate, Moodabidri" />
+            </div>
+            <div style="margin-top: 0.85rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button id="btn-analyze">Analyze Issue</button>
+              <button id="btn-demo-vague" class="secondary" type="button">Fill Vague Sample</button>
+              <button id="btn-demo-dup" class="secondary" type="button">Fill Duplicate Sample</button>
+            </div>
+            <p id="analyze-status" class="muted" style="margin-top: 0.5rem;"></p>
+          </div>
+          <div>
+            <label>Pin Location on Map (OpenStreetMap — click to set)</label>
+            <div id="pick-map" class="map-box"></div>
+            <p id="coords-label" class="muted" style="margin-top: 0.35rem;">No pin selected</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: COMPLETENESS & FOLLOW-UPS -->
+      <div id="step-followups" class="panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>2. Completeness &amp; Follow-up Questions</h2>
+          <strong id="completeness-text">0%</strong>
+        </div>
+        <div class="meter-wrap"><div id="completeness-bar" class="meter-bar"></div></div>
+
+        <div class="grid-3" style="margin-bottom: 1rem;">
+          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
+            <h3>Visible in photo</h3>
+            <ul id="ev-visible"></ul>
+          </div>
+          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
+            <h3>You said</h3>
+            <ul id="ev-claims"></ul>
+          </div>
+          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
+            <h3>Uncertain</h3>
+            <ul id="ev-uncertain"></ul>
+          </div>
+        </div>
+
+        <div id="followup-questions"></div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.85rem; flex-wrap:wrap;">
+          <button id="btn-reanalyze" type="button">Update with Answers</button>
+          <button id="btn-draft" class="secondary" type="button">Skip &amp; Draft Report</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: EDITABLE REPORT -->
+      <div id="step-draft" class="panel hidden">
+        <h2>3. Review &amp; Submit Report</h2>
+        <div class="banner">AI suggestion. Please review before submitting.</div>
+        <div class="grid-2">
+          <div>
+            <label for="d-title">Title</label>
+            <input id="d-title" type="text" />
+          </div>
+          <div>
+            <label for="d-department">Department</label>
+            <input id="d-department" type="text" />
+          </div>
+          <div>
+            <label for="d-category">Category</label>
+            <select id="d-category">
+              <option>Road damage</option>
+              <option>Garbage/sanitation</option>
+              <option>Streetlight/electrical</option>
+              <option>Water/drainage</option>
+              <option>Unsafe public space</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-urgency">Urgency</label>
+            <select id="d-urgency">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label for="d-location">Location</label>
+          <input id="d-location" type="text" />
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label for="d-issue">Issue Summary</label>
+          <textarea id="d-issue"></textarea>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label for="d-evidence">Supporting Evidence</label>
+          <textarea id="d-evidence"></textarea>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label for="d-urgency-reason">Urgency Reason</label>
+          <input id="d-urgency-reason" type="text" />
+        </div>
+        <div style="margin-top:1rem; display:flex; gap:0.75rem; align-items:center;">
+          <button id="btn-submit-report" type="button">Submit Report</button>
+          <span id="submit-status" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <h2 style="margin:0;">Prioritized Civic Issues</h2>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="btn-refresh" class="secondary" type="button">Refresh</button>
+            <button id="btn-seed" class="secondary" type="button">Reset Demo Seed</button>
+          </div>
+        </div>
+        <div id="dash-map" class="map-box" style="margin-bottom: 1rem;"></div>
+        <div id="reports-list"></div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE GEMINI CALL LOG -->
+    <details class="panel">
+      <summary style="cursor:pointer; font-weight:600;">Gemini Call Log (verifiable API trace)</summary>
+      <div style="margin-top:0.5rem;">
+        <button id="btn-logs" class="secondary" type="button">Refresh Logs</button>
+        <pre id="logs-out">No calls logged yet in this view.</pre>
+      </div>
+    </details>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let currentAnalysis = null;
+    let collectedAnswers = [];
+    let pickedLat = null;
+    let pickedLng = null;
+    let pickMap, pickMarker, dashMap, dashLayer;
+    let authToken = localStorage.getItem('civiclens_token') || '';
+    let currentUser = null;
+    let authMode = 'login';
+
+    function authHeaders(extra = {}) {
+      return authToken ? { ...extra, Authorization: `Bearer ${authToken}` } : extra;
+    }
+
+    function updateAuthUI() {
+      const loggedIn = Boolean(currentUser);
+      document.getElementById('user-controls').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btn-open-auth').classList.toggle('hidden', loggedIn);
+      const seedBtn = document.getElementById('btn-seed');
+      if (seedBtn) seedBtn.classList.toggle('hidden', currentUser?.mode !== 'admin');
+      if (loggedIn) {
+        document.getElementById('user-label').textContent = `${currentUser.name}`;
+        document.getElementById('mode-user').classList.toggle('active', currentUser.mode !== 'admin');
+        document.getElementById('mode-admin').classList.toggle('active', currentUser.mode === 'admin');
+      }
+    }
+
+    async function restoreSession() {
+      if (!authToken) { updateAuthUI(); return; }
+      try {
+        const res = await fetch('/api/auth/me', { headers: authHeaders() });
+        const data = await res.json();
+        if (data.ok) currentUser = data.user;
+        else { authToken = ''; localStorage.removeItem('civiclens_token'); }
+      } catch {
+        currentUser = null;
+      }
+      updateAuthUI();
+    }
+
+    document.getElementById('btn-open-auth').addEventListener('click', () => {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-auth').addEventListener('click', () => {
+      document.getElementById('auth-modal').classList.add('hidden');
+    });
+    document.getElementById('auth-tab-login').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('auth-title').textContent = 'Sign In';
+      document.getElementById('auth-tab-login').classList.add('active');
+      document.getElementById('auth-tab-register').classList.remove('active');
+      document.getElementById('auth-name-wrap').classList.add('hidden');
+    });
+    document.getElementById('auth-tab-register').addEventListener('click', () => {
+      authMode = 'register';
+      document.getElementById('auth-title').textContent = 'Create Account';
+      document.getElementById('auth-tab-register').classList.add('active');
+      document.getElementById('auth-tab-login').classList.remove('active');
+      document.getElementById('auth-name-wrap').classList.remove('hidden');
+    });
+    document.getElementById('btn-auth-demo').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('auth-tab-login').click();
+      document.getElementById('auth-email').value = 'demo@civiclens.local';
+      document.getElementById('auth-password').value = 'demo123';
+      document.getElementById('btn-auth-submit').click();
+    });
+    document.getElementById('btn-auth-submit').addEventListener('click', async () => {
+      const msg = document.getElementById('auth-msg');
+      msg.textContent = 'Please wait...';
+      const url = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload = {
+        name: document.getElementById('auth-name').value,
+        email: document.getElementById('auth-email').value,
+        password: document.getElementById('auth-password').value,
+      };
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        authToken = data.token;
+        currentUser = data.user;
+        localStorage.setItem('civiclens_token', authToken);
+        document.getElementById('auth-modal').classList.add('hidden');
+        msg.textContent = '';
+        updateAuthUI();
+        if (!document.getElementById('tab-dashboard').classList.contains('hidden')) loadDashboard();
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      authToken = '';
+      currentUser = null;
+      localStorage.removeItem('civiclens_token');
+      updateAuthUI();
+      if (!document.getElementById('tab-dashboard').classList.contains('hidden')) loadDashboard();
+    });
+    async function switchMode(mode) {
+      const res = await fetch('/api/auth/mode', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ mode }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        authToken = data.token;
+        currentUser = data.user;
+        localStorage.setItem('civiclens_token', authToken);
+        updateAuthUI();
+        if (!document.getElementById('tab-dashboard').classList.contains('hidden')) loadDashboard();
+      }
+    }
+    document.getElementById('mode-user').addEventListener('click', () => switchMode('user'));
+    document.getElementById('mode-admin').addEventListener('click', () => switchMode('admin'));
+    restoreSession();
+
+    // Init OpenStreetMap picker
+    pickMap = L.map('pick-map').setView([13.0504, 74.9665], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(pickMap);
+    pickMap.on('click', (e) => {
+      pickedLat = e.latlng.lat;
+      pickedLng = e.latlng.lng;
+      if (pickMarker) pickMarker.setLatLng(e.latlng);
+      else pickMarker = L.marker(e.latlng).addTo(pickMap);
+      document.getElementById('coords-label').textContent = `Pinned: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.getElementById('tab-report').classList.toggle('hidden', tab !== 'report');
+        document.getElementById('tab-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+        if (tab === 'dashboard') loadDashboard();
+        else setTimeout(() => pickMap.invalidateSize(), 100);
+      });
+    });
+
+    function fillList(id, items) {
+      const el = document.getElementById(id);
+      el.innerHTML = (items && items.length ? items : ['None']).map((t) => `<li>${t}</li>`).join('');
+    }
+
+    function renderAnalysis(a) {
+      currentAnalysis = a;
+      document.getElementById('step-followups').classList.remove('hidden');
+      document.getElementById('completeness-text').textContent = `${a.completeness_pct}%`;
+      document.getElementById('completeness-bar').style.width = `${a.completeness_pct}%`;
+      fillList('ev-visible', a.visible_evidence);
+      fillList('ev-claims', a.user_claims);
+      fillList('ev-uncertain', a.uncertain);
+
+      const qWrap = document.getElementById('followup-questions');
+      if (!a.followups || a.followups.length === 0 || a.completeness_pct >= 85) {
+        qWrap.innerHTML = '<p class="muted">Report is sufficiently complete. Ready to draft.</p>';
+      } else {
+        qWrap.innerHTML = a.followups
+          .map(
+            (q, i) => `<div style="margin-bottom:0.65rem;">
+              <label>${i + 1}. ${q}</label>
+              <input type="text" class="fq-input" data-q="${q.replace(/"/g, '&quot;')}" placeholder="Your answer..." />
+            </div>`
+          )
+          .join('');
+      }
+    }
+
+    async function runAnalyze() {
+      const status = document.getElementById('analyze-status');
+      status.textContent = 'Analyzing with Gemini...';
+      const fd = new FormData();
+      const file = document.getElementById('photo').files[0];
+      if (file) fd.append('photo', file);
+      fd.append('description', document.getElementById('description').value);
+      fd.append('location', document.getElementById('location').value);
+      if (pickedLat !== null) fd.append('lat', pickedLat);
+      if (pickedLng !== null) fd.append('lng', pickedLng);
+      fd.append('answers', JSON.stringify(collectedAnswers));
+
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        renderAnalysis(data.analysis);
+        status.textContent = `Category: ${data.analysis.category} | Severity: ${data.analysis.severity}`;
+        if (data.analysis.completeness_pct >= 85) await runDraft();
+        refreshLogs();
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function runDraft() {
+      const status = document.getElementById('analyze-status');
+      status.textContent = 'Drafting editable report...';
+      try {
+        const res = await fetch('/api/draft', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            description: document.getElementById('description').value,
+            location: document.getElementById('location').value,
+            lat: pickedLat,
+            lng: pickedLng,
+            analysis: currentAnalysis,
+            answers: collectedAnswers,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        const d = data.draft;
+        document.getElementById('step-draft').classList.remove('hidden');
+        document.getElementById('completeness-text').textContent = `${d.completeness_pct}%`;
+        document.getElementById('completeness-bar').style.width = `${d.completeness_pct}%`;
+        document.getElementById('d-title').value = d.title || '';
+        document.getElementById('d-department').value = d.department || '';
+        document.getElementById('d-category').value = currentAnalysis?.category || 'Other';
+        document.getElementById('d-urgency').value = d.urgency || 'Medium';
+        document.getElementById('d-location').value = d.location || '';
+        document.getElementById('d-issue').value = d.issue || '';
+        document.getElementById('d-evidence').value = d.evidence || '';
+        document.getElementById('d-urgency-reason').value = d.urgency_reason || '';
+        status.textContent = 'Draft ready for review.';
+        refreshLogs();
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    document.getElementById('btn-analyze').addEventListener('click', () => {
+      collectedAnswers = [];
+      runAnalyze();
+    });
+
+    document.getElementById('btn-reanalyze').addEventListener('click', () => {
+      document.querySelectorAll('.fq-input').forEach((inp) => {
+        if (inp.value.trim()) {
+          collectedAnswers.push({ question: inp.dataset.q, answer: inp.value.trim() });
+        }
+      });
+      runAnalyze();
+    });
+
+    document.getElementById('btn-draft').addEventListener('click', () => {
+      document.querySelectorAll('.fq-input').forEach((inp) => {
+        if (inp.value.trim()) {
+          collectedAnswers.push({ question: inp.dataset.q, answer: inp.value.trim() });
+        }
+      });
+      runDraft();
+    });
+
+    document.getElementById('btn-submit-report').addEventListener('click', async () => {
+      const status = document.getElementById('submit-status');
+      status.textContent = 'Checking duplicates & submitting...';
+      const fd = new FormData();
+      const file = document.getElementById('photo').files[0];
+      if (file) fd.append('photo', file);
+      fd.append('title', document.getElementById('d-title').value);
+      fd.append('department', document.getElementById('d-department').value);
+      fd.append('category', document.getElementById('d-category').value);
+      fd.append('urgency', document.getElementById('d-urgency').value);
+      fd.append('location', document.getElementById('d-location').value);
+      fd.append('issue', document.getElementById('d-issue').value);
+      fd.append('evidence', document.getElementById('d-evidence').value);
+      fd.append('urgency_reason', document.getElementById('d-urgency-reason').value);
+      if (pickedLat !== null) fd.append('lat', pickedLat);
+      if (pickedLng !== null) fd.append('lng', pickedLng);
+      fd.append('visible_evidence', JSON.stringify(currentAnalysis?.visible_evidence || []));
+      fd.append('user_claims', JSON.stringify(currentAnalysis?.user_claims || []));
+      fd.append('uncertain', JSON.stringify(currentAnalysis?.uncertain || []));
+
+      try {
+        const res = await fetch('/api/reports', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        status.textContent = data.merged
+          ? `Merged into existing issue (${data.report.report_count} residents): ${data.duplicate_check.reason}`
+          : `Submitted! Priority score: ${data.report.priority_score}`;
+        refreshLogs();
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    // Demo presets
+    document.getElementById('btn-demo-vague').addEventListener('click', () => {
+      document.getElementById('description').value = 'this street is dangerous';
+      document.getElementById('location').value = '';
+    });
+    document.getElementById('btn-demo-dup').addEventListener('click', () => {
+      document.getElementById('description').value =
+        'Huge rainwater-filled pothole right outside MITE main gate bus stop, bikes are skidding';
+      document.getElementById('location').value = 'MITE Main Gate Bus Stop, NH-169';
+      pickedLat = 13.0504;
+      pickedLng = 74.9665;
+      document.getElementById('coords-label').textContent = 'Pinned: 13.05040, 74.96650';
+    });
+
+    async function loadDashboard() {
+      const list = document.getElementById('reports-list');
+      list.innerHTML = '<p class="muted">Loading...</p>';
+      const res = await fetch('/api/reports');
+      const data = await res.json();
+      const reports = data.reports || [];
+
+      if (!dashMap) {
+        dashMap = L.map('dash-map').setView([13.06, 74.98], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(dashMap);
+        dashLayer = L.layerGroup().addTo(dashMap);
+      }
+      setTimeout(() => dashMap.invalidateSize(), 100);
+      dashLayer.clearLayers();
+
+      const isAdmin = currentUser?.mode === 'admin';
+      list.innerHTML = reports
+        .map((r, idx) => {
+          if (typeof r.lat === 'number' && typeof r.lng === 'number') {
+            L.marker([r.lat, r.lng])
+              .bindPopup(`<strong>#${idx + 1} ${r.title}</strong><br/>${r.location}<br/>Reported by ${r.report_count} resident(s)`)
+              .addTo(dashLayer);
+          }
+          const statusControl = isAdmin
+            ? `<div style="display:flex; gap:0.4rem; align-items:center;">
+                <select class="status-sel" data-id="${r.id}" style="width:auto;">
+                  ${['Submitted', 'In review', 'Resolved']
+                    .map((s) => `<option ${r.status === s ? 'selected' : ''}>${s}</option>`)
+                    .join('')}
+                </select>
+                <button class="secondary del-btn" data-id="${r.id}" type="button" style="padding:0.35rem 0.6rem;">Delete</button>
+              </div>`
+            : `<span class="pill strong">${r.status}</span>`;
+
+          return `<div class="report-card">
+            <img class="thumb" src="${r.photo_url}" alt="Evidence" />
+            <div>
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+                <strong>#${idx + 1} [Score ${r.priority_score}] ${r.title}</strong>
+                ${statusControl}
+              </div>
+              <div style="margin:0.35rem 0;">
+                <span class="pill">${r.category}</span>
+                <span class="pill strong">${r.urgency}</span>
+                <span class="pill strong">Reported by ${r.report_count} resident${r.report_count > 1 ? 's' : ''}</span>
+              </div>
+              <p class="muted" style="margin:0.25rem 0;">${r.location} — ${r.department}</p>
+              <p style="margin:0.25rem 0; font-size:0.88rem;">${r.issue}</p>
+              <p class="muted" style="margin:0;">Priority reason: ${r.priority_reason}</p>
+            </div>
+          </div>`;
+        })
+        .join('');
+
+      document.querySelectorAll('.status-sel').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          await fetch(`/api/reports/${sel.dataset.id}`, {
+            method: 'PATCH',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ status: sel.value }),
+          });
+          loadDashboard();
+        });
+      });
+
+      document.querySelectorAll('.del-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch(`/api/reports/${btn.dataset.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          loadDashboard();
+        });
+      });
+    }
+
+    async function refreshLogs() {
+      const res = await fetch('/api/logs');
+      const data = await res.json();
+      document.getElementById('logs-out').textContent = JSON.stringify(data.logs, null, 2);
+    }
+
+    document.getElementById('btn-refresh').addEventListener('click', loadDashboard);
+    document.getElementById('btn-seed').addEventListener('click', async () => {
+      await fetch('/api/seed', { method: 'POST', headers: authHeaders() });
+      loadDashboard();
+    });
+    document.getElementById('btn-logs').addEventListener('click', refreshLogs);
+  </script>
+</body>
+</html>

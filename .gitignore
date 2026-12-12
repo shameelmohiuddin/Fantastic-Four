@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/
+data/
+API key details.png
+For Antigravity Reference/
+*.log
+.DS_Store

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+    <rect width="320" height="200" fill="#d1fae5"/>
+    <rect x="0" y="140" width="320" height="60" fill="#52525b"/>
+    <path d="M60 155 Q150 130 250 150" stroke="#78350f" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="190" cy="128" r="24" fill="#15803d"/>
+    <circle cx="225" cy="136" r="20" fill="#166534"/>
+    <circle cx="155" cy="136" r="18" fill="#22c55e"/>
+    <text x="16" y="28" fill="#064e3b" font-family="sans-serif" font-size="13" font-weight="700">Cleared Tree Branch</text>
+  </svg>
