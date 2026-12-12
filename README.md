@@ -10,7 +10,7 @@
 - **Context-Aware Priority Ranking**: Scores open issues using urgency, duplicate count, real-world context (e.g., near a school or bus stop), and age.
 - **Multi-Key Failover & Call Log**: Rotates across `GEMINI_KEY_1..4` on `429`/quota errors and logs every Gemini call in a collapsible UI trace.
 
-## Setup (Local)
+## local setup
 1. Install dependencies:
    ```bash
    npm install
