@@ -1,8 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
-    <rect width="320" height="200" fill="#d6d3d1"/>
-    <rect x="20" y="95" width="85" height="60" fill="#a8a29e" stroke="#57534e" stroke-width="2"/>
-    <rect x="112" y="95" width="96" height="60" fill="#1c1917" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4"/>
-    <rect x="215" y="95" width="85" height="60" fill="#a8a29e" stroke="#57534e" stroke-width="2"/>
-    <text x="128" y="130" fill="#fca5a5" font-family="monospace" font-size="12" font-weight="700">OPEN PIT</text>
-    <text x="16" y="28" fill="#1c1917" font-family="sans-serif" font-size="13" font-weight="700">Missing Footpath Slab</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="walk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4bdb6"/>
+      <stop offset="100%" stop-color="#968e86"/>
+    </linearGradient>
+    <linearGradient id="trench" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#221e24"/>
+      <stop offset="100%" stop-color="#3d3942"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="80" fill="#827a72"/>
+  <path d="M0 80 L320 80 L320 200 L0 200 Z" fill="url(#walk)"/>
+  <!-- Open concrete trench -->
+  <path d="M36 96 L284 96 L300 166 L20 166 Z" fill="#736c66"/>
+  <path d="M46 106 L274 106 L286 158 L34 158 Z" fill="url(#trench)"/>
+  <!-- Murky water at bottom of drain -->
+  <path d="M42 142 L278 142 L286 158 L34 158 Z" fill="#2d4240" opacity="0.85"/>
+  <!-- Broken concrete slab edge -->
+  <path d="M210 88 L272 92 L262 106 L200 102 Z" fill="#aba29a" stroke="#635c56" stroke-width="2"/>
+  <path d="M46 106 L160 106" stroke="#c96b3b" stroke-width="3" stroke-dasharray="10 8" opacity="0.7"/>
+</svg>

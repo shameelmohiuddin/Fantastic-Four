@@ -3,360 +3,501 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CivicLens</title>
+  <title>CivicLens — Priority Triage</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'twilight-violet': '#24084F',
+            'sunset-magenta': '#A92C69',
+            'vice-peach': '#FFDCC4',
+            'palm-lavender': '#EBDCFF',
+            'primary': '#FFDCC4',
+            'on-primary': '#2F1400',
+            'primary-container': '#EBDCFF',
+            'on-primary-container': '#24084F',
+            'secondary': '#A92C69',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#FFD9E4',
+            'on-secondary-container': '#3E0021',
+            'tertiary': '#3B2366',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#FFDCC4',
+            'on-tertiary-container': '#2F1400',
+            'background': '#FDF7FF',
+            'on-background': '#1F1734',
+            'surface': '#FDF7FF',
+            'on-surface': '#1F1734',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F8F1FF',
+            'surface-container': '#F3EAFF',
+            'surface-container-high': '#EEE4FF',
+            'surface-variant': '#E8E0ED',
+            'on-surface-variant': '#49454F',
+            'outline': '#7B7580',
+            'outline-variant': '#CBC4D1',
+            'inverse-surface': '#342C4A',
+            'inverse-on-surface': '#F6EEFF',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'error-container': '#FFDAD6',
+            'on-error-container': '#93000A',
+            'warning': '#904D00',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FFDCC4',
+            'on-warning-container': '#2F1400',
+            'info': '#3B2366',
+            'on-info': '#FFFFFF',
+            'info-container': '#EBDCFF',
+            'on-info-container': '#24084F',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '32px',
+          },
+          fontFamily: {
+            'display': ['"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Red Hat Text"', 'sans-serif'],
+            'title': ['"Red Hat Text"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #fafafa;
-      --text: #111111;
-      --muted: #666666;
-      --border: #d4d4d4;
-      --strong: #000000;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 1px solid var(--strong);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.5rem;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-    h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
-    h3 { margin: 0 0 0.5rem; font-size: 0.92rem; }
-    .tag {
-      font-size: 0.75rem;
-      border: 1px solid var(--strong);
-      padding: 0.2rem 0.55rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-    .tab-btn {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.5rem 1rem;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .tab-btn.active { background: var(--strong); color: var(--bg); border-color: var(--strong); }
-    .panel { border: 1px solid var(--border); background: var(--surface); padding: 1.25rem; margin-bottom: 1.25rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-    input[type="text"], textarea, select {
-      width: 100%;
-      padding: 0.55rem 0.65rem;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-    textarea { min-height: 82px; resize: vertical; }
-    button {
-      background: var(--strong);
-      color: var(--bg);
-      border: 1px solid var(--strong);
-      padding: 0.55rem 1rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    button.secondary { background: var(--bg); color: var(--text); border-color: var(--border); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .banner {
-      border: 1px solid var(--strong);
-      background: var(--bg);
-      padding: 0.6rem 0.85rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-    .meter-wrap { border: 1px solid var(--strong); height: 12px; background: var(--bg); margin: 0.4rem 0 0.75rem; }
-    .meter-bar { height: 100%; background: var(--strong); width: 0%; transition: width 0.25s; }
-    .map-box { height: 240px; border: 1px solid var(--border); margin-top: 0.5rem; }
-    .auth-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .mode-switch {
-      display: inline-flex;
-      border: 1px solid var(--strong);
-    }
-    .mode-switch button {
-      border: none;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.8rem;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .mode-switch button.active {
-      background: var(--strong);
-      color: var(--bg);
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-      padding: 1rem;
-    }
-    .modal-card {
-      background: var(--bg);
-      border: 1px solid var(--strong);
-      width: 100%;
-      max-width: 400px;
-      padding: 1.25rem;
-    }
-    .report-card {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      padding: 1rem;
-      margin-bottom: 0.85rem;
-      display: grid;
-      grid-template-columns: 110px 1fr;
-      gap: 1rem;
-    }
-    @media (max-width: 600px) { .report-card { grid-template-columns: 1fr; } }
-    .thumb { width: 110px; height: 80px; object-fit: cover; border: 1px solid var(--border); background: #111; }
-    .pill {
+    .material-symbols-outlined {
       display: inline-block;
-      font-size: 0.75rem;
-      border: 1px solid var(--border);
-      padding: 0.12rem 0.45rem;
-      margin-right: 0.35rem;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
     }
-    .pill.strong { border-color: var(--strong); font-weight: 600; }
-    .hidden { display: none; }
-    ul { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; }
-    pre {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.75rem;
-      overflow-x: auto;
-      font-size: 0.78rem;
-      margin: 0.5rem 0 0;
+    [hidden], .hidden { display: none !important; }
+    .leaflet-container {
+      border-radius: 12px;
+      z-index: 1;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>CivicLens</h1>
-        <span class="muted">Civic issue intake, verification &amp; priority triage</span>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen relative flex flex-col overflow-x-hidden">
+    <!-- Full-page Vice City Twilight Backdrop -->
+    <img src="/assets/vice-backdrop.jpg" alt="" aria-hidden="true" class="fixed inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none z-0" />
+    <div aria-hidden="true" class="fixed inset-0 bg-gradient-to-b from-twilight-violet/35 via-sunset-magenta/10 to-surface/65 pointer-events-none z-0"></div>
+
+    <!-- Vice City Header Band with Local Hawaiian-Shirt Hero & Smooth Bottom Blend -->
+    <header class="relative z-10 text-on-tertiary pb-24 overflow-hidden">
+      <div aria-hidden="true" style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);" class="absolute inset-0 bg-twilight-violet pointer-events-none z-0">
+        <img src="/assets/vice-hero.jpg" alt="" aria-hidden="true" style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.55) 0%, black 45%, black 92%, transparent 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0.55) 0%, black 45%, black 92%, transparent 100%);" class="absolute inset-0 w-full h-full object-cover object-right-top opacity-100 pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-r from-twilight-violet/85 via-twilight-violet/35 to-transparent"></div>
       </div>
-      <div class="auth-bar">
-        <span class="tag">Powered by Gemini</span>
-        <div id="user-controls" class="auth-bar hidden">
-          <span id="user-label" class="muted"></span>
-          <div class="mode-switch">
-            <button id="mode-user" type="button" class="active">User Mode</button>
-            <button id="mode-admin" type="button">Admin Mode</button>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+        <!-- Top Navigation Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md py-gutter-md border-b border-on-tertiary/20">
+          <a href="#top" class="inline-flex items-center gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-tertiary-container">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-tertiary-container text-on-tertiary-container shadow-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+            </span>
+            <span class="font-headline text-headline-md text-on-tertiary tracking-tight">CivicLens</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" data-tab="dashboard" class="tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-tertiary-container text-on-tertiary-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span class="font-label text-label-lg">Priority Triage</span>
+            </button>
+            <button type="button" data-tab="report" class="tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full text-tertiary-container hover:bg-tertiary/80 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_a_photo</span>
+              <span class="font-label text-label-lg">Report Issue</span>
+            </button>
+            <button type="button" id="nav-gemini-log" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full text-tertiary-container hover:bg-tertiary/80 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+              <span class="font-label text-label-lg">Gemini Log</span>
+            </button>
+          </nav>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div id="user-controls" class="hidden flex flex-wrap items-center gap-gutter-sm">
+              <span id="user-label" class="font-label text-label-sm text-vice-peach"></span>
+              <div class="inline-flex items-center p-0.5 rounded-full bg-twilight-violet/90 border border-tertiary-container/40">
+                <button id="mode-user" type="button" class="px-3 py-1 rounded-full font-label text-label-sm bg-tertiary-container text-on-tertiary-container transition-colors">User</button>
+                <button id="mode-admin" type="button" class="px-3 py-1 rounded-full font-label text-label-sm text-tertiary-container hover:bg-tertiary transition-colors">Admin</button>
+              </div>
+              <button id="btn-logout" type="button" class="px-3 py-1.5 rounded-full border border-tertiary-container/40 bg-twilight-violet/80 text-tertiary-container font-label text-label-sm hover:bg-tertiary transition-colors">Sign Out</button>
+            </div>
+
+            <button id="btn-open-auth" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-tertiary-container/50 bg-twilight-violet/85 text-tertiary-container hover:bg-tertiary font-label text-label-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+              <span>Sign In / Register</span>
+            </button>
+
+            <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-twilight-violet/90 border border-tertiary-container/40">
+              <span role="status" aria-label="Gemini API active" class="inline-block w-2 h-2 rounded-full bg-tertiary-container"></span>
+              <span class="font-label text-label-sm text-tertiary-container">Powered by Gemini</span>
+            </div>
           </div>
-          <button id="btn-logout" class="secondary" type="button">Sign Out</button>
         </div>
-        <button id="btn-open-auth" class="secondary" type="button">Sign In / Register</button>
+
+        <!-- Page Title, Filters & Primary CTA -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pt-gutter-xl pb-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 id="hero-title" class="font-display text-display-lg-mobile md:text-display-lg text-on-tertiary text-balance">Priority Triage</h1>
+              <p id="hero-subtitle" class="font-body text-body-md text-tertiary-container tabular-nums">
+                <span id="visible-count">0</span> active issue clusters · Duplicate-merged &amp; ranked by Gemini
+              </p>
+            </div>
+
+            <div id="dashboard-filters" role="tablist" aria-label="Filter issues by status" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-lowest/95 border border-outline-variant w-fit">
+              <button role="tab" type="button" data-filter="all" aria-selected="true" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-tertiary text-on-tertiary transition-colors duration-state-change ease-state-change font-label text-label-sm">All Clusters</button>
+              <button role="tab" type="button" data-filter="Submitted" aria-selected="false" class="filter-tab px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change font-label text-label-sm">Submitted</button>
+              <button role="tab" type="button" data-filter="In review" aria-selected="false" class="filter-tab px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change font-label text-label-sm">In Review</button>
+              <button role="tab" type="button" data-filter="Resolved" aria-selected="false" class="filter-tab px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change font-label text-label-sm">Resolved</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="btn-seed" type="button" class="hidden inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-twilight-violet/90 border border-tertiary-container/40 text-tertiary-container hover:bg-tertiary font-label text-label-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+              <span>Reset Demo Seed</span>
+            </button>
+            <button id="btn-refresh" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-twilight-violet/90 border border-tertiary-container/40 text-tertiary-container hover:bg-tertiary font-label text-label-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span>Refresh</span>
+            </button>
+            <button id="btn-hero-report" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-tertiary-container text-on-tertiary-container hover:bg-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-container transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg">Report Issue</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
     <!-- AUTH MODAL -->
-    <div id="auth-modal" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-          <h2 id="auth-title" style="margin:0;">Sign In</h2>
-          <button id="btn-close-auth" class="secondary" type="button" style="padding:0.25rem 0.6rem;">Close</button>
+    <div id="auth-modal" class="hidden fixed inset-0 bg-twilight-violet/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg w-full max-w-md p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
+        <div class="flex justify-between items-center border-b border-outline-variant pb-gutter-sm">
+          <h2 id="auth-title" class="font-headline text-headline-md text-on-surface">Sign In</h2>
+          <button id="btn-close-auth" type="button" class="px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label text-label-sm">Close</button>
         </div>
-        <div class="tabs" style="margin-bottom:0.85rem;">
-          <button id="auth-tab-login" class="tab-btn active" type="button">Login</button>
-          <button id="auth-tab-register" class="tab-btn" type="button">Register</button>
+
+        <div class="inline-flex gap-gutter-xs p-1 rounded-full bg-surface-container-low border border-outline-variant w-fit">
+          <button id="auth-tab-login" type="button" class="px-4 py-1.5 rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">Login</button>
+          <button id="auth-tab-register" type="button" class="px-4 py-1.5 rounded-full text-on-surface font-label text-label-sm hover:bg-primary-container">Register</button>
         </div>
-        <div id="auth-name-wrap" class="hidden" style="margin-bottom:0.65rem;">
-          <label for="auth-name">Full Name</label>
-          <input id="auth-name" type="text" placeholder="e.g. Ayesha Rao" />
+
+        <div id="auth-name-wrap" class="hidden flex flex-col gap-1">
+          <label for="auth-name" class="font-label text-label-sm text-on-surface">Full Name</label>
+          <input id="auth-name" type="text" placeholder="e.g. Ayesha Rao" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
         </div>
-        <div style="margin-bottom:0.65rem;">
-          <label for="auth-email">Email</label>
-          <input id="auth-email" type="text" placeholder="demo@civiclens.local" />
+        <div class="flex flex-col gap-1">
+          <label for="auth-email" class="font-label text-label-sm text-on-surface">Email</label>
+          <input id="auth-email" type="text" placeholder="demo@civiclens.local" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
         </div>
-        <div style="margin-bottom:0.75rem;">
-          <label for="auth-password">Password</label>
-          <input id="auth-password" type="password" placeholder="••••••" />
+        <div class="flex flex-col gap-1">
+          <label for="auth-password" class="font-label text-label-sm text-on-surface">Password</label>
+          <input id="auth-password" type="password" placeholder="••••••" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button id="btn-auth-submit" type="button">Continue</button>
-          <button id="btn-auth-demo" class="secondary" type="button">Use Demo Account</button>
+
+        <div class="flex flex-wrap gap-gutter-sm pt-1">
+          <button id="btn-auth-submit" type="button" class="px-5 py-2 rounded-full bg-secondary text-on-secondary hover:bg-tertiary font-label text-label-sm transition-colors">Continue</button>
+          <button id="btn-auth-demo" type="button" class="px-5 py-2 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container font-label text-label-sm transition-colors">Use Demo Account</button>
         </div>
-        <p id="auth-msg" class="muted" style="margin-top:0.5rem;"></p>
+        <p id="auth-msg" class="font-body text-body-sm text-on-surface-variant"></p>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="report">Report Issue</button>
-      <button class="tab-btn" data-tab="dashboard">Dashboard</button>
-    </div>
+    <!-- Main Workspace -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin -mt-16 pb-section flex flex-col gap-gutter-lg">
 
-    <!-- REPORT FLOW -->
-    <section id="tab-report">
-      <div class="panel">
-        <h2>1. Submit Issue Details</h2>
-        <div class="grid-2">
-          <div>
-            <label for="photo">Photo (optional)</label>
-            <input id="photo" type="file" accept="image/*" />
-            <div style="margin-top: 0.75rem;">
-              <label for="description">Description (English, Kannada, Hindi, or code-mixed)</label>
-              <textarea id="description" placeholder="e.g. This street is dangerous near the bus stop"></textarea>
+      <!-- AI Suggestion Honesty Strip -->
+      <div class="bg-surface-container-lowest/95 border border-outline-variant rounded-lg px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">verified_user</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            <strong class="font-semibold text-on-surface">AI suggestion — please review:</strong> Gemini clusters duplicates and suggests priority scores; officials verify before dispatch.
+          </p>
+        </div>
+        <button type="button" id="toggle-gemini-log-top" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-sm">View Gemini Log</span>
+        </button>
+      </div>
+
+      <!-- DASHBOARD (PRIORITY TRIAGE) -->
+      <section id="tab-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left 8 Columns: Clustered Issue Cards -->
+        <div id="reports-list" aria-label="Clustered civic issues" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <div class="col-span-full bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
+            Loading prioritized civic issues...
+          </div>
+        </div>
+
+        <!-- Right 4 Columns: Cluster Map + Live Evidence Honesty Inspector -->
+        <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+          <!-- Interactive Cluster Map Card -->
+          <section aria-label="Cluster location map" class="bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">map</span>
+                <h2 class="font-title text-title-md text-on-surface">Cluster Map</h2>
+              </div>
+              <span id="map-active-label" class="font-label text-label-sm text-on-surface-variant truncate max-w-[160px]">Moodabidri</span>
             </div>
-            <div style="margin-top: 0.75rem;">
-              <label for="location">Location / Landmark (optional)</label>
-              <input id="location" type="text" placeholder="e.g. MITE Main Gate, Moodabidri" />
+            <div id="dash-map" class="w-full h-52 rounded-md border border-outline-variant"></div>
+          </section>
+
+          <!-- Live Evidence Honesty Inspector -->
+          <aside aria-label="Evidence honesty inspector" class="bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex items-start justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+              <div>
+                <span id="inspector-code" class="font-mono text-mono-sm text-on-surface-variant">—</span>
+                <h2 id="inspector-title" class="font-headline text-headline-md text-on-surface">Select an issue</h2>
+              </div>
+              <span id="inspector-badge" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums shrink-0">—</span>
             </div>
-            <div style="margin-top: 0.85rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button id="btn-analyze">Analyze Issue</button>
-              <button id="btn-demo-vague" class="secondary" type="button">Fill Vague Sample</button>
-              <button id="btn-demo-dup" class="secondary" type="button">Fill Duplicate Sample</button>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 class="font-label text-label-lg text-on-surface">Evidence Honesty Panel</h3>
+
+              <div class="bg-primary-container rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-primary-container">Visible in photo</span>
+                <p id="inspector-visible" class="font-body text-body-sm text-on-primary-container">Click "Inspect Evidence" on any card or map pin.</p>
+              </div>
+
+              <div class="bg-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface">Claimed by residents</span>
+                <p id="inspector-claimed" class="font-body text-body-sm text-on-surface-variant">—</p>
+              </div>
+
+              <div class="bg-tertiary-container rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-tertiary-container">Uncertain (needs field check)</span>
+                <p id="inspector-uncertain" class="font-body text-body-sm text-on-tertiary-container">—</p>
+              </div>
             </div>
-            <p id="analyze-status" class="muted" style="margin-top: 0.5rem;"></p>
-          </div>
-          <div>
-            <label>Pin Location on Map (OpenStreetMap — click to set)</label>
-            <div id="pick-map" class="map-box"></div>
-            <p id="coords-label" class="muted" style="margin-top: 0.35rem;">No pin selected</p>
-          </div>
-        </div>
-      </div>
 
-      <!-- STEP 2: COMPLETENESS & FOLLOW-UPS -->
-      <div id="step-followups" class="panel hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>2. Completeness &amp; Follow-up Questions</h2>
-          <strong id="completeness-text">0%</strong>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-sm text-on-surface-variant">AI suggestion — please review</span>
+              <button id="inspector-verify-btn" type="button" class="hidden inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary hover:bg-secondary-container font-label text-label-sm transition-colors">
+                Verify Cluster
+              </button>
+            </div>
+          </aside>
         </div>
-        <div class="meter-wrap"><div id="completeness-bar" class="meter-bar"></div></div>
+      </section>
 
-        <div class="grid-3" style="margin-bottom: 1rem;">
-          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
-            <h3>Visible in photo</h3>
-            <ul id="ev-visible"></ul>
+      <!-- REPORT FLOW -->
+      <section id="tab-report" class="hidden flex flex-col gap-gutter-lg">
+        <!-- Step 1: Submit Issue Details -->
+        <div class="bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">1. Submit Issue Details</h2>
+            <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container">Multilingual AI Intake</span>
           </div>
-          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
-            <h3>You said</h3>
-            <ul id="ev-claims"></ul>
-          </div>
-          <div style="border:1px solid var(--border); padding:0.65rem; background:var(--bg);">
-            <h3>Uncertain</h3>
-            <ul id="ev-uncertain"></ul>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-1">
+                <label for="photo" class="font-label text-label-sm text-on-surface">Photo (optional)</label>
+                <input id="photo" type="file" accept="image/*" class="block w-full text-body-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-label-sm file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-secondary-container" />
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label for="description" class="font-label text-label-sm text-on-surface">Description (English, Kannada, Hindi, or code-mixed)</label>
+                <textarea id="description" rows="3" placeholder="e.g. This street is dangerous near the bus stop" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary"></textarea>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label for="location" class="font-label text-label-sm text-on-surface">Location / Landmark (optional)</label>
+                <input id="location" type="text" placeholder="e.g. MITE Main Gate, Moodabidri" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+                <button id="btn-analyze" type="button" class="inline-flex items-center gap-gutter-xs px-5 py-2 rounded-full bg-secondary text-on-secondary hover:bg-tertiary font-label text-label-sm transition-colors shadow-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                  <span>Analyze Issue</span>
+                </button>
+                <button id="btn-demo-vague" type="button" class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container font-label text-label-sm transition-colors">Fill Vague Sample</button>
+                <button id="btn-demo-dup" type="button" class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container font-label text-label-sm transition-colors">Fill Duplicate Sample</button>
+              </div>
+              <p id="analyze-status" class="font-body text-body-sm text-on-surface-variant"></p>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label class="font-label text-label-sm text-on-surface">Pin Location on Map (OpenStreetMap — click to set)</label>
+              <div id="pick-map" class="w-full h-64 rounded-md border border-outline-variant"></div>
+              <p id="coords-label" class="font-mono text-mono-sm text-on-surface-variant mt-1">No pin selected</p>
+            </div>
           </div>
         </div>
 
-        <div id="followup-questions"></div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.85rem; flex-wrap:wrap;">
-          <button id="btn-reanalyze" type="button">Update with Answers</button>
-          <button id="btn-draft" class="secondary" type="button">Skip &amp; Draft Report</button>
-        </div>
-      </div>
+        <!-- Step 2: Completeness & Follow-up Questions -->
+        <div id="step-followups" class="hidden bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">2. Completeness &amp; Follow-up Questions</h2>
+            <span id="completeness-text" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">0%</span>
+          </div>
 
-      <!-- STEP 3: EDITABLE REPORT -->
-      <div id="step-draft" class="panel hidden">
-        <h2>3. Review &amp; Submit Report</h2>
-        <div class="banner">AI suggestion. Please review before submitting.</div>
-        <div class="grid-2">
-          <div>
-            <label for="d-title">Title</label>
-            <input id="d-title" type="text" />
+          <div class="w-full h-3 rounded-full bg-surface-container-low border border-outline-variant overflow-hidden">
+            <div id="completeness-bar" class="h-full bg-secondary transition-all duration-300" style="width: 0%;"></div>
           </div>
-          <div>
-            <label for="d-department">Department</label>
-            <input id="d-department" type="text" />
-          </div>
-          <div>
-            <label for="d-category">Category</label>
-            <select id="d-category">
-              <option>Road damage</option>
-              <option>Garbage/sanitation</option>
-              <option>Streetlight/electrical</option>
-              <option>Water/drainage</option>
-              <option>Unsafe public space</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div>
-            <label for="d-urgency">Urgency</label>
-            <select id="d-urgency">
-              <option>Low</option>
-              <option>Medium</option>
-              <option>High</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:0.75rem;">
-          <label for="d-location">Location</label>
-          <input id="d-location" type="text" />
-        </div>
-        <div style="margin-top:0.75rem;">
-          <label for="d-issue">Issue Summary</label>
-          <textarea id="d-issue"></textarea>
-        </div>
-        <div style="margin-top:0.75rem;">
-          <label for="d-evidence">Supporting Evidence</label>
-          <textarea id="d-evidence"></textarea>
-        </div>
-        <div style="margin-top:0.75rem;">
-          <label for="d-urgency-reason">Urgency Reason</label>
-          <input id="d-urgency-reason" type="text" />
-        </div>
-        <div style="margin-top:1rem; display:flex; gap:0.75rem; align-items:center;">
-          <button id="btn-submit-report" type="button">Submit Report</button>
-          <span id="submit-status" class="muted"></span>
-        </div>
-      </div>
-    </section>
 
-    <!-- DASHBOARD -->
-    <section id="tab-dashboard" class="hidden">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-          <h2 style="margin:0;">Prioritized Civic Issues</h2>
-          <div style="display:flex; gap:0.5rem;">
-            <button id="btn-refresh" class="secondary" type="button">Refresh</button>
-            <button id="btn-seed" class="secondary" type="button">Reset Demo Seed</button>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="bg-primary-container rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-label text-label-sm text-on-primary-container">Visible in photo</h3>
+              <ul id="ev-visible" class="list-disc pl-4 font-body text-body-sm text-on-primary-container space-y-1"></ul>
+            </div>
+            <div class="bg-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-label text-label-sm text-on-surface">You said</h3>
+              <ul id="ev-claims" class="list-disc pl-4 font-body text-body-sm text-on-surface-variant space-y-1"></ul>
+            </div>
+            <div class="bg-tertiary-container rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-label text-label-sm text-on-tertiary-container">Uncertain</h3>
+              <ul id="ev-uncertain" class="list-disc pl-4 font-body text-body-sm text-on-tertiary-container space-y-1"></ul>
+            </div>
+          </div>
+
+          <div id="followup-questions" class="flex flex-col gap-gutter-sm"></div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+            <button id="btn-reanalyze" type="button" class="px-5 py-2 rounded-full bg-secondary text-on-secondary hover:bg-tertiary font-label text-label-sm transition-colors">Update with Answers</button>
+            <button id="btn-draft" type="button" class="px-5 py-2 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-container font-label text-label-sm transition-colors">Skip &amp; Draft Report</button>
           </div>
         </div>
-        <div id="dash-map" class="map-box" style="margin-bottom: 1rem;"></div>
-        <div id="reports-list"></div>
-      </div>
-    </section>
 
-    <!-- COLLAPSIBLE GEMINI CALL LOG -->
-    <details class="panel">
-      <summary style="cursor:pointer; font-weight:600;">Gemini Call Log (verifiable API trace)</summary>
-      <div style="margin-top:0.5rem;">
-        <button id="btn-logs" class="secondary" type="button">Refresh Logs</button>
-        <pre id="logs-out">No calls logged yet in this view.</pre>
-      </div>
-    </details>
+        <!-- Step 3: Editable Report -->
+        <div id="step-draft" class="hidden bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">3. Review &amp; Submit Report</h2>
+            <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">AI suggestion — please review before submitting</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="d-title" class="font-label text-label-sm text-on-surface">Title</label>
+              <input id="d-title" type="text" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="d-department" class="font-label text-label-sm text-on-surface">Department</label>
+              <input id="d-department" type="text" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="d-category" class="font-label text-label-sm text-on-surface">Category</label>
+              <select id="d-category" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary">
+                <option>Road damage</option>
+                <option>Garbage/sanitation</option>
+                <option>Streetlight/electrical</option>
+                <option>Water/drainage</option>
+                <option>Unsafe public space</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="d-urgency" class="font-label text-label-sm text-on-surface">Urgency</label>
+              <select id="d-urgency" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="d-location" class="font-label text-label-sm text-on-surface">Location</label>
+            <input id="d-location" type="text" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="d-issue" class="font-label text-label-sm text-on-surface">Issue Summary</label>
+            <textarea id="d-issue" rows="3" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary"></textarea>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="d-evidence" class="font-label text-label-sm text-on-surface">Supporting Evidence</label>
+            <textarea id="d-evidence" rows="2" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary"></textarea>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="d-urgency-reason" class="font-label text-label-sm text-on-surface">Urgency Reason</label>
+            <input id="d-urgency-reason" type="text" class="rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+            <button id="btn-submit-report" type="button" class="px-6 py-2.5 rounded-full bg-secondary text-on-secondary hover:bg-tertiary font-label text-label-lg transition-colors shadow-sm">Submit Report</button>
+            <span id="submit-status" class="font-body text-body-sm text-on-surface-variant"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Gemini Call Log -->
+      <section id="gemini-log" aria-label="Gemini API call log" class="bg-surface-container-lowest/95 border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+        <button type="button" id="gemini-log-toggle" aria-expanded="false" aria-controls="gemini-log-body" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">terminal</span>
+            <span class="font-title text-title-md text-on-surface">Gemini Call Log</span>
+            <span id="gemini-log-count" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">0 calls</span>
+          </div>
+          <span id="gemini-log-chevron" class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="gemini-log-body" hidden class="border-t border-outline-variant bg-twilight-violet text-palm-lavender p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-vice-peach">Verifiable Gemini API trace</span>
+            <button id="btn-logs" type="button" class="px-3 py-1 rounded-full border border-tertiary-container/40 bg-tertiary text-tertiary-container font-label text-label-sm hover:bg-secondary transition-colors">Refresh Logs</button>
+          </div>
+          <pre id="logs-out" class="font-mono text-mono-sm text-on-tertiary bg-twilight-violet/80 border border-tertiary rounded-md p-gutter-md overflow-x-auto max-h-80">No calls logged yet in this view.</pre>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -369,9 +510,20 @@
     let authToken = localStorage.getItem('civiclens_token') || '';
     let currentUser = null;
     let authMode = 'login';
+    let allReports = [];
+    let activeFilter = 'all';
+    let selectedReportId = null;
 
     function authHeaders(extra = {}) {
       return authToken ? { ...extra, Authorization: `Bearer ${authToken}` } : extra;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function updateAuthUI() {
@@ -382,9 +534,15 @@
       if (seedBtn) seedBtn.classList.toggle('hidden', currentUser?.mode !== 'admin');
       if (loggedIn) {
         document.getElementById('user-label').textContent = `${currentUser.name}`;
-        document.getElementById('mode-user').classList.toggle('active', currentUser.mode !== 'admin');
-        document.getElementById('mode-admin').classList.toggle('active', currentUser.mode === 'admin');
+        const isAdmin = currentUser.mode === 'admin';
+        document.getElementById('mode-user').classList.toggle('bg-tertiary-container', !isAdmin);
+        document.getElementById('mode-user').classList.toggle('text-on-tertiary-container', !isAdmin);
+        document.getElementById('mode-user').classList.toggle('text-tertiary-container', isAdmin);
+        document.getElementById('mode-admin').classList.toggle('bg-tertiary-container', isAdmin);
+        document.getElementById('mode-admin').classList.toggle('text-on-tertiary-container', isAdmin);
+        document.getElementById('mode-admin').classList.toggle('text-tertiary-container', !isAdmin);
       }
+      renderVerifyButton();
     }
 
     async function restoreSession() {
@@ -409,15 +567,19 @@
     document.getElementById('auth-tab-login').addEventListener('click', () => {
       authMode = 'login';
       document.getElementById('auth-title').textContent = 'Sign In';
-      document.getElementById('auth-tab-login').classList.add('active');
-      document.getElementById('auth-tab-register').classList.remove('active');
+      document.getElementById('auth-tab-login').classList.add('bg-tertiary', 'text-on-tertiary');
+      document.getElementById('auth-tab-login').classList.remove('text-on-surface');
+      document.getElementById('auth-tab-register').classList.remove('bg-tertiary', 'text-on-tertiary');
+      document.getElementById('auth-tab-register').classList.add('text-on-surface');
       document.getElementById('auth-name-wrap').classList.add('hidden');
     });
     document.getElementById('auth-tab-register').addEventListener('click', () => {
       authMode = 'register';
       document.getElementById('auth-title').textContent = 'Create Account';
-      document.getElementById('auth-tab-register').classList.add('active');
-      document.getElementById('auth-tab-login').classList.remove('active');
+      document.getElementById('auth-tab-register').classList.add('bg-tertiary', 'text-on-tertiary');
+      document.getElementById('auth-tab-register').classList.remove('text-on-surface');
+      document.getElementById('auth-tab-login').classList.remove('bg-tertiary', 'text-on-tertiary');
+      document.getElementById('auth-tab-login').classList.add('text-on-surface');
       document.getElementById('auth-name-wrap').classList.remove('hidden');
     });
     document.getElementById('btn-auth-demo').addEventListener('click', () => {
@@ -479,37 +641,49 @@
     }
     document.getElementById('mode-user').addEventListener('click', () => switchMode('user'));
     document.getElementById('mode-admin').addEventListener('click', () => switchMode('admin'));
-    restoreSession();
 
-    // Init OpenStreetMap picker
-    pickMap = L.map('pick-map').setView([13.0504, 74.9665], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(pickMap);
-    pickMap.on('click', (e) => {
-      pickedLat = e.latlng.lat;
-      pickedLng = e.latlng.lng;
-      if (pickMarker) pickMarker.setLatLng(e.latlng);
-      else pickMarker = L.marker(e.latlng).addTo(pickMap);
-      document.getElementById('coords-label').textContent = `Pinned: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
-    });
+    function ensurePickMap() {
+      if (!pickMap) {
+        pickMap = L.map('pick-map').setView([13.0504, 74.9665], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(pickMap);
+        pickMap.on('click', (e) => {
+          pickedLat = e.latlng.lat;
+          pickedLng = e.latlng.lng;
+          if (pickMarker) pickMarker.setLatLng(e.latlng);
+          else pickMarker = L.marker(e.latlng).addTo(pickMap);
+          document.getElementById('coords-label').textContent = `Pinned: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+        });
+      }
+      setTimeout(() => pickMap.invalidateSize(), 120);
+    }
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        document.getElementById('tab-report').classList.toggle('hidden', tab !== 'report');
-        document.getElementById('tab-dashboard').classList.toggle('hidden', tab !== 'dashboard');
-        if (tab === 'dashboard') loadDashboard();
-        else setTimeout(() => pickMap.invalidateSize(), 100);
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-tertiary-container', active);
+        b.classList.toggle('text-on-tertiary-container', active);
+        b.classList.toggle('text-tertiary-container', !active);
+        b.classList.toggle('hover:bg-tertiary/80', !active);
       });
+      document.getElementById('tab-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('tab-report').classList.toggle('hidden', tab !== 'report');
+      document.getElementById('dashboard-filters').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('btn-refresh').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('hero-title').textContent = tab === 'dashboard' ? 'Priority Triage' : 'Report Civic Issue';
+      if (tab === 'dashboard') loadDashboard();
+      else ensurePickMap();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('btn-hero-report').addEventListener('click', () => switchTab('report'));
 
     function fillList(id, items) {
       const el = document.getElementById(id);
-      el.innerHTML = (items && items.length ? items : ['None']).map((t) => `<li>${t}</li>`).join('');
+      el.innerHTML = (items && items.length ? items : ['None']).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
     }
 
     function renderAnalysis(a) {
@@ -523,13 +697,13 @@
 
       const qWrap = document.getElementById('followup-questions');
       if (!a.followups || a.followups.length === 0 || a.completeness_pct >= 85) {
-        qWrap.innerHTML = '<p class="muted">Report is sufficiently complete. Ready to draft.</p>';
+        qWrap.innerHTML = '<p class="font-body text-body-sm text-on-surface-variant">Report is sufficiently complete. Ready to draft.</p>';
       } else {
         qWrap.innerHTML = a.followups
           .map(
-            (q, i) => `<div style="margin-bottom:0.65rem;">
-              <label>${i + 1}. ${q}</label>
-              <input type="text" class="fq-input" data-q="${q.replace(/"/g, '&quot;')}" placeholder="Your answer..." />
+            (q, i) => `<div class="flex flex-col gap-1">
+              <label class="font-label text-label-sm text-on-surface">${i + 1}. ${escapeHtml(q)}</label>
+              <input type="text" class="fq-input rounded-md border-outline-variant bg-surface-container-lowest text-body-md focus:border-secondary focus:ring-secondary" data-q="${escapeHtml(q)}" placeholder="Your answer..." />
             </div>`
           )
           .join('');
@@ -648,6 +822,7 @@
         status.textContent = data.merged
           ? `Merged into existing issue (${data.report.report_count} residents): ${data.duplicate_check.reason}`
           : `Submitted! Priority score: ${data.report.priority_score}`;
+        selectedReportId = data.report?.id || null;
         refreshLogs();
       } catch (err) {
         status.textContent = `Error: ${err.message}`;
@@ -666,63 +841,161 @@
       pickedLat = 13.0504;
       pickedLng = 74.9665;
       document.getElementById('coords-label').textContent = 'Pinned: 13.05040, 74.96650';
+      if (pickMap) {
+        const ll = [pickedLat, pickedLng];
+        if (pickMarker) pickMarker.setLatLng(ll);
+        else pickMarker = L.marker(ll).addTo(pickMap);
+        pickMap.setView(ll, 14);
+      }
     });
 
-    async function loadDashboard() {
-      const list = document.getElementById('reports-list');
-      list.innerHTML = '<p class="muted">Loading...</p>';
-      const res = await fetch('/api/reports');
-      const data = await res.json();
-      const reports = data.reports || [];
+    function getStatusBadgeClasses(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'resolved') return 'bg-secondary-container text-on-secondary-container';
+      if (s === 'in review') return 'bg-warning-container text-on-warning-container';
+      return 'bg-info-container text-on-info-container';
+    }
 
-      if (!dashMap) {
-        dashMap = L.map('dash-map').setView([13.06, 74.98], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-        }).addTo(dashMap);
-        dashLayer = L.layerGroup().addTo(dashMap);
+    function getScoreBadgeClasses(score) {
+      if (score >= 85) return 'bg-error-container text-on-error-container';
+      if (score >= 65) return 'bg-warning-container text-on-warning-container';
+      return 'bg-secondary-container text-on-secondary-container';
+    }
+
+    function renderVerifyButton() {
+      const btn = document.getElementById('inspector-verify-btn');
+      const report = allReports.find((r) => r.id === selectedReportId);
+      const isAdmin = currentUser?.mode === 'admin';
+      if (!btn || !report || !isAdmin || (report.status || '').toLowerCase() === 'resolved') {
+        if (btn) btn.classList.add('hidden');
+        return;
       }
-      setTimeout(() => dashMap.invalidateSize(), 100);
-      dashLayer.clearLayers();
+      btn.classList.remove('hidden');
+      const isSubmitted = (report.status || '').toLowerCase() === 'submitted';
+      btn.textContent = isSubmitted ? 'Verify (In Review)' : 'Mark Resolved';
+      btn.dataset.nextStatus = isSubmitted ? 'In review' : 'Resolved';
+    }
+
+    function selectReport(id, panMap = false) {
+      const report = allReports.find((r) => r.id === id);
+      if (!report) return;
+      selectedReportId = id;
+
+      document.querySelectorAll('.issue-card').forEach((card) => {
+        const match = card.dataset.reportId === id;
+        card.classList.toggle('border-2', match);
+        card.classList.toggle('border-secondary', match);
+        card.classList.toggle('border', !match);
+        card.classList.toggle('border-outline-variant', !match);
+      });
+
+      document.getElementById('inspector-code').textContent = report.id;
+      document.getElementById('inspector-title').textContent = report.title || 'Untitled Issue';
+      document.getElementById('inspector-badge').textContent = `${report.priority_score}/100 · ${report.urgency}`;
+      document.getElementById('map-active-label').textContent = report.location || 'Moodabidri';
+
+      const visible = (report.visible_evidence || []).join('; ') || report.evidence || 'No visual evidence recorded.';
+      const claimed = (report.user_claims || []).join('; ') || report.issue || 'No resident claims recorded.';
+      const uncertain = (report.uncertain || []).join('; ') || 'No outstanding uncertainties flagged.';
+
+      document.getElementById('inspector-visible').textContent = visible;
+      document.getElementById('inspector-claimed').textContent = claimed;
+      document.getElementById('inspector-uncertain').textContent = uncertain;
+
+      if (panMap && dashMap && typeof report.lat === 'number' && typeof report.lng === 'number') {
+        dashMap.setView([report.lat, report.lng], 15, { animate: true });
+      }
+      renderVerifyButton();
+    }
+
+    document.getElementById('inspector-verify-btn').addEventListener('click', async (e) => {
+      if (!selectedReportId) return;
+      const nextStatus = e.currentTarget.dataset.nextStatus || 'In review';
+      await fetch(`/api/reports/${selectedReportId}`, {
+        method: 'PATCH',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      loadDashboard();
+    });
+
+    function renderReportsGrid() {
+      const list = document.getElementById('reports-list');
+      const filtered = allReports.filter((r) => {
+        if (activeFilter === 'all') return true;
+        return (r.status || '').toLowerCase() === activeFilter.toLowerCase();
+      });
+
+      document.getElementById('visible-count').textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="col-span-full bg-surface-container-lowest/95 border border-outline-variant rounded-lg p-gutter-lg text-center font-body text-body-md text-on-surface-variant">No civic issues match this filter.</div>`;
+        return;
+      }
+
+      if (!selectedReportId || !filtered.some((r) => r.id === selectedReportId)) {
+        selectedReportId = filtered[0].id;
+      }
 
       const isAdmin = currentUser?.mode === 'admin';
-      list.innerHTML = reports
+      list.innerHTML = filtered
         .map((r, idx) => {
-          if (typeof r.lat === 'number' && typeof r.lng === 'number') {
-            L.marker([r.lat, r.lng])
-              .bindPopup(`<strong>#${idx + 1} ${r.title}</strong><br/>${r.location}<br/>Reported by ${r.report_count} resident(s)`)
-              .addTo(dashLayer);
-          }
+          const isSelected = r.id === selectedReportId;
+          const borderCls = isSelected ? 'border-2 border-secondary' : 'border border-outline-variant';
           const statusControl = isAdmin
-            ? `<div style="display:flex; gap:0.4rem; align-items:center;">
-                <select class="status-sel" data-id="${r.id}" style="width:auto;">
+            ? `<div class="flex items-center gap-1.5">
+                <select class="status-sel rounded-full border-outline-variant bg-surface-container-low text-label-sm py-0.5 px-2.5 focus:border-secondary focus:ring-secondary" data-id="${escapeHtml(r.id)}">
                   ${['Submitted', 'In review', 'Resolved']
-                    .map((s) => `<option ${r.status === s ? 'selected' : ''}>${s}</option>`)
+                    .map((s) => `<option value="${s}" ${(r.status || '').toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${s}</option>`)
                     .join('')}
                 </select>
-                <button class="secondary del-btn" data-id="${r.id}" type="button" style="padding:0.35rem 0.6rem;">Delete</button>
+                <button class="del-btn px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm hover:opacity-90" data-id="${escapeHtml(r.id)}" type="button">Delete</button>
               </div>`
-            : `<span class="pill strong">${r.status}</span>`;
+            : `<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${getStatusBadgeClasses(r.status)}">${escapeHtml(r.status)}</span>`;
 
-          return `<div class="report-card">
-            <img class="thumb" src="${r.photo_url}" alt="Evidence" />
-            <div>
-              <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
-                <strong>#${idx + 1} [Score ${r.priority_score}] ${r.title}</strong>
+          return `<article data-report-id="${escapeHtml(r.id)}" class="issue-card bg-surface-container-lowest/95 ${borderCls} rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full transition-colors">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <img src="${escapeHtml(r.photo_url)}" alt="${escapeHtml(r.title)}" class="w-14 h-14 rounded-md object-cover shrink-0 border border-outline-variant bg-twilight-violet/10" />
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h2 class="font-title text-title-md text-on-surface text-balance leading-snug">${escapeHtml(r.title)}</h2>
+                    <p class="font-body text-body-sm text-on-surface-variant truncate">${escapeHtml(r.location)} · #${idx + 1}</p>
+                  </div>
+                </div>
+                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${getScoreBadgeClasses(r.priority_score)} tabular-nums shrink-0">${r.priority_score}/100</span>
+              </header>
+
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">${escapeHtml(r.issue)}</p>
+
+              <div class="bg-surface-container-low rounded-md px-gutter-md py-gutter-sm">
+                <p class="font-body text-body-sm text-on-surface">
+                  <span class="font-semibold">AI Priority:</span> ${escapeHtml(r.priority_reason)}
+                </p>
+              </div>
+            </div>
+
+            <footer class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">${r.report_count} resident${r.report_count > 1 ? 's' : ''}</span>
+                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface">${escapeHtml(r.department || r.category)}</span>
                 ${statusControl}
               </div>
-              <div style="margin:0.35rem 0;">
-                <span class="pill">${r.category}</span>
-                <span class="pill strong">${r.urgency}</span>
-                <span class="pill strong">Reported by ${r.report_count} resident${r.report_count > 1 ? 's' : ''}</span>
+              <div class="flex items-center justify-between pt-gutter-xs">
+                <span class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(r.id)}</span>
+                <button type="button" class="select-cluster-btn font-label text-label-sm text-secondary hover:underline">Inspect Evidence</button>
               </div>
-              <p class="muted" style="margin:0.25rem 0;">${r.location} — ${r.department}</p>
-              <p style="margin:0.25rem 0; font-size:0.88rem;">${r.issue}</p>
-              <p class="muted" style="margin:0;">Priority reason: ${r.priority_reason}</p>
-            </div>
-          </div>`;
+            </footer>
+          </article>`;
         })
         .join('');
+
+      document.querySelectorAll('.select-cluster-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.issue-card');
+          if (card) selectReport(card.dataset.reportId, true);
+        });
+      });
 
       document.querySelectorAll('.status-sel').forEach((sel) => {
         sel.addEventListener('change', async () => {
@@ -744,13 +1017,92 @@
           loadDashboard();
         });
       });
+
+      selectReport(selectedReportId, false);
+    }
+
+    document.querySelectorAll('.filter-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeFilter = tab.getAttribute('data-filter');
+        document.querySelectorAll('.filter-tab').forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('bg-tertiary', active);
+          t.classList.toggle('text-on-tertiary', active);
+          t.classList.toggle('text-on-surface', !active);
+        });
+        renderReportsGrid();
+      });
+    });
+
+    async function loadDashboard() {
+      const list = document.getElementById('reports-list');
+      try {
+        const res = await fetch('/api/reports');
+        const data = await res.json();
+        allReports = data.reports || [];
+      } catch (err) {
+        list.innerHTML = `<div class="col-span-full bg-error-container text-on-error-container rounded-lg p-gutter-lg font-body text-body-md">Failed to load reports: ${escapeHtml(err.message)}</div>`;
+        return;
+      }
+
+      if (!dashMap) {
+        dashMap = L.map('dash-map').setView([13.055, 74.97], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(dashMap);
+        dashLayer = L.layerGroup().addTo(dashMap);
+      }
+      setTimeout(() => dashMap.invalidateSize(), 120);
+      dashLayer.clearLayers();
+
+      allReports.forEach((r, idx) => {
+        if (typeof r.lat === 'number' && typeof r.lng === 'number') {
+          const marker = L.marker([r.lat, r.lng])
+            .bindPopup(`<strong>#${idx + 1} ${escapeHtml(r.title)}</strong><br/>${escapeHtml(r.location)}<br/>Score: ${r.priority_score}/100 · ${r.report_count} resident(s)`)
+            .addTo(dashLayer);
+          marker.on('click', () => selectReport(r.id, false));
+        }
+      });
+
+      renderReportsGrid();
     }
 
     async function refreshLogs() {
-      const res = await fetch('/api/logs');
-      const data = await res.json();
-      document.getElementById('logs-out').textContent = JSON.stringify(data.logs, null, 2);
+      try {
+        const res = await fetch('/api/logs');
+        const data = await res.json();
+        const logs = data.logs || [];
+        document.getElementById('gemini-log-count').textContent = `${logs.length} call${logs.length === 1 ? '' : 's'}`;
+        document.getElementById('logs-out').textContent = logs.length
+          ? JSON.stringify(logs, null, 2)
+          : 'No calls logged yet in this view.';
+      } catch {
+        // ignore transient log fetch error
+      }
     }
+
+    const logToggle = document.getElementById('gemini-log-toggle');
+    const logTopBtn = document.getElementById('toggle-gemini-log-top');
+    const navLogBtn = document.getElementById('nav-gemini-log');
+    const logBody = document.getElementById('gemini-log-body');
+    const logChevron = document.getElementById('gemini-log-chevron');
+
+    function toggleLog(forceOpen) {
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : logBody.hidden;
+      logBody.hidden = !nextOpen;
+      logToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      logChevron.textContent = nextOpen ? 'expand_less' : 'expand_more';
+      if (nextOpen) refreshLogs();
+    }
+
+    logToggle.addEventListener('click', () => toggleLog());
+    function openAndScrollLog() {
+      toggleLog(true);
+      document.getElementById('gemini-log').scrollIntoView({ behavior: 'smooth' });
+    }
+    logTopBtn.addEventListener('click', openAndScrollLog);
+    navLogBtn.addEventListener('click', openAndScrollLog);
 
     document.getElementById('btn-refresh').addEventListener('click', loadDashboard);
     document.getElementById('btn-seed').addEventListener('click', async () => {
@@ -758,6 +1110,12 @@
       loadDashboard();
     });
     document.getElementById('btn-logs').addEventListener('click', refreshLogs);
+
+    // Boot
+    restoreSession().then(() => {
+      loadDashboard();
+      refreshLogs();
+    });
   </script>
 </body>
 </html>

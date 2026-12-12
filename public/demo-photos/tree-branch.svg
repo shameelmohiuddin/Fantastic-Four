@@ -1,9 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
-    <rect width="320" height="200" fill="#d1fae5"/>
-    <rect x="0" y="140" width="320" height="60" fill="#52525b"/>
-    <path d="M60 155 Q150 130 250 150" stroke="#78350f" stroke-width="10" stroke-linecap="round" fill="none"/>
-    <circle cx="190" cy="128" r="24" fill="#15803d"/>
-    <circle cx="225" cy="136" r="20" fill="#166534"/>
-    <circle cx="155" cy="136" r="18" fill="#22c55e"/>
-    <text x="16" y="28" fill="#064e3b" font-family="sans-serif" font-size="13" font-weight="700">Cleared Tree Branch</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="skyTree" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#879eb0"/>
+      <stop offset="100%" stop-color="#c3cfd6"/>
+    </linearGradient>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#484b52"/>
+      <stop offset="100%" stop-color="#2c2e33"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="115" fill="url(#skyTree)"/>
+  <path d="M0 110 L320 102 L320 200 L0 200 Z" fill="url(#asphalt)"/>
+  <path d="M0 155 L320 144" stroke="#d8d4c8" stroke-width="3" stroke-dasharray="18 14" opacity="0.5"/>
+  <!-- Fallen branch & foliage -->
+  <ellipse cx="168" cy="158" rx="95" ry="16" fill="#000" opacity="0.28"/>
+  <path d="M30 148 Q120 138 250 152" stroke="#4d3627" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <path d="M125 142 Q175 118 225 124" stroke="#4d3627" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M170 145 Q215 162 270 158" stroke="#4d3627" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <g fill="#2d5a34">
+    <circle cx="155" cy="126" r="22"/>
+    <circle cx="195" cy="120" r="26"/>
+    <circle cx="235" cy="134" r="24"/>
+    <circle cx="268" cy="148" r="18"/>
+    <circle cx="180" cy="146" r="20"/>
+  </g>
+  <g fill="#3f7846" opacity="0.85">
+    <circle cx="162" cy="120" r="14"/>
+    <circle cx="204" cy="115" r="16"/>
+    <circle cx="242" cy="130" r="14"/>
+  </g>
+</svg>
